@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Expense Manager</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-elevated: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --primary: #020617;
+      --primary-soft: #111827;
+      --accent: #facc15;
+      --danger: #ef4444;
+      --border-soft: #e5e7eb;
+      --card-radius: 18px;
+      --shadow-soft: 0 8px 20px rgba(15, 23, 42, 0.12);
+      --input-bg: #f9fafb;
+    }
+    [data-theme="dark"] {
+      --bg: #020617;
+      --bg-elevated: #020617;
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --primary: #f9fafb;
+      --primary-soft: #0b1120;
+      --accent: #facc15;
+      --danger: #f97373;
+      --border-soft: #1f2937;
+      --card-radius: 18px;
+      --shadow-soft: 0 8px 20px rgba(0, 0, 0, 0.65);
+      --input-bg: #020617;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      padding: 12px 10px 18px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      padding: 14px 14px 18px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 8px 4px 0;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .header-title span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn,
+    .btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      padding: 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.4);
+    }
+
+    .icon-btn {
+      padding: 6px 8px;
+      min-width: 32px;
+    }
+
+    .icon-btn span {
+      font-size: 1rem;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--text-main);
+      box-shadow: none;
+    }
+
+    .tabs {
+      display: flex;
+      margin-bottom: 8px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 999px;
+      border: none;
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .tab-btn {
+      background: #020617;
+      color: #9ca3af;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #f9fafb;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.55);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+    }
+
+    .section-title {
+      text-align: center;
+      font-weight: 700;
+      margin: 6px 0 8px;
+      font-size: 0.9rem;
+    }
+
+    .section-subtitle {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .scroll-area {
+      margin-top: 10px;
+      max-height: calc(100vh - 190px);
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .category-card {
+      background: var(--bg-elevated);
+      border-radius: var(--card-radius);
+      border: 1px solid var(--border-soft);
+      padding: 10px 11px 11px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .category-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .folder-icon,
+    .briefcase-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      background: #fbbf24;
+      color: #78350f;
+    }
+
+    .briefcase-icon {
+      background: #f97316;
+      color: #1f2937;
+    }
+
+    .category-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .category-total {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .item-list {
+      margin: 4px 0 6px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-amount {
+      font-weight: 600;
+    }
+
+    .item-note {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .item-delete {
+      border: none;
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 1px 4px;
+      min-width: 18px;
+    }
+
+    .add-form {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 5px;
+    }
+
+    .add-row input[type="number"],
+    .add-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .add-form small {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    input,
+    select {
+      font-family: inherit;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 8px 12px;
+      background: var(--input-bg);
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-add {
+      padding-inline: 12px;
+      font-size: 0.8rem;
+    }
+
+    .badge-total {
+      margin: 6px 0 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-total span {
+      font-weight: 700;
+    }
+
+    /* Savings */
+    .savings-main {
+      background: var(--bg-elevated);
+      border-radius: var(--card-radius);
+      border: 1px solid var(--border-soft);
+      padding: 14px 12px;
+      margin-top: 6px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    .big-amount {
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .savings-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+
+    .savings-line strong {
+      font-size: 0.8rem;
+    }
+
+    /* SETTINGS MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 96%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow: hidden;
+      border-radius: 26px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.65);
+      background: var(--bg-elevated);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      padding: 14px 16px 8px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .modal-body {
+      padding: 10px 14px 14px;
+      overflow-y: auto;
+    }
+
+    .modal-row {
+      margin-bottom: 8px;
+    }
+
+    .modal-label {
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+      color: var(--text-muted);
+    }
+
+    .modal-footer {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .edit-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+
+    .edit-tab-btn {
+      flex: 1;
+      border-radius: 999px;
+      border: none;
+      padding: 7px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    [data-theme="dark"] .edit-tab-btn {
+      background: #020617;
+      color: #9ca3af;
+    }
+
+    .edit-tab-btn.active {
+      background: var(--primary);
+      color: #f9fafb;
+    }
+
+    .category-edit-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 0;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+      font-size: 1.1rem;
+      padding: 4px 4px 4px 0;
+    }
+
+    .edit-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .edit-delete-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      background: var(--danger);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .new-cat-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .hint {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .saved-cycles-select {
+      width: 100%;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    @media (max-width: 360px) {
+      .header-title h1 {
+        font-size: 0.95rem;
+      }
+
+      .card {
+        padding-inline: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="appRoot">
+  <div class="card">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-title">
+        <h1>Expense Manager</h1>
+        <span id="cycleLabel">–</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggle" title="Toggle light / dark">
+          <span>🍌</span>
+        </button>
+        <button class="btn" id="settingsBtn">Settings</button>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn" data-tab="expense">Expense</button>
+      <button class="tab-btn" data-tab="salary">Salary</button>
+      <button class="tab-btn" data-tab="savings">Savings</button>
+    </div>
+
+    <!-- Content area -->
+    <div class="badge-total" id="topTotal"></div>
+
+    <div class="scroll-area">
+      <!-- Expense tab -->
+      <div id="expenseTab" data-section="expense" hidden></div>
+
+      <!-- Salary tab -->
+      <div id="salaryTab" data-section="salary" hidden></div>
+
+      <!-- Savings tab -->
+      <div id="savingsTab" data-section="savings" hidden></div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Settings</h2>
+    </div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <div class="modal-label">Visible Section</div>
+        <select id="visibleSectionSelect">
+          <option value="expense">Expense</option>
+          <option value="salary">Salary</option>
+          <option value="savings">Savings</option>
+        </select>
+      </div>
+
+      <div class="modal-row">
+        <div class="modal-label">Cycle Start Day</div>
+        <input type="number" min="1" max="28" id="cycleStartDayInput" />
+      </div>
+
+      <div class="modal-row">
+        <div class="modal-label">Create From Date</div>
+        <input type="date" id="createFromDateInput" />
+        <div class="hint">Pick a date to auto-create a new cycle.</div>
+      </div>
+
+      <div class="modal-row">
+        <div class="modal-label">Saved Cycles</div>
+        <select id="savedCyclesSelect" class="saved-cycles-select"></select>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border-soft);margin:8px 0 6px;">
+
+      <div class="modal-row">
+        <div class="modal-label" style="font-weight:600;">Edit Categories:</div>
+        <div class="edit-tabs">
+          <button class="edit-tab-btn" data-edit-type="expense">Edit Expense</button>
+          <button class="edit-tab-btn" data-edit-type="salary">Edit Salary</button>
+        </div>
+        <ul class="category-edit-list" id="categoryEditList"></ul>
+        <div class="new-cat-row">
+          <input type="text" id="newCategoryInput" placeholder="New category" />
+          <button class="btn btn-secondary" id="addCategoryBtn">Add</button>
+        </div>
+        <div class="hint">Drag handle to reorder. Tap name to rename.</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="closeSettingsBtn">Close</button>
+      <button class="btn-danger btn" id="resetAllBtn">Reset All</button>
+      <button class="btn" id="saveSettingsBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const STORAGE_KEY = "expenseManagerV1";
+
+    const appState = {
+      theme: "light",
+      visibleSection: "expense",
+      cycleStartDay: 20,
+      cycles: [],
+      activeCycleId: null
+    };
+
+    let inMemoryEditType = "expense";
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        initDefaultState();
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (data && typeof data === "object") {
+          Object.assign(appState, data);
+        }
+        if (!Array.isArray(appState.cycles) || !appState.cycles.length) {
+          initDefaultState();
+        }
+      } catch (e) {
+        console.error("Failed to parse state", e);
+        initDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function initDefaultState() {
+      const today = new Date();
+      const defaultCycle = createCycleForDate(today, appState.cycleStartDay);
+      appState.cycles = [defaultCycle];
+      appState.activeCycleId = defaultCycle.id;
+      appState.visibleSection = "expense";
+      appState.theme = window.matchMedia &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+      saveState();
+    }
+
+    function createCycleForDate(date, startDay) {
+      const d = new Date(date);
+      // Align to chosen start day
+      d.setDate(startDay);
+      const start = new Date(d.getFullYear(), d.getMonth(), startDay);
+      const nextMonth = new Date(start);
+      nextMonth.setMonth(start.getMonth() + 1);
+      const end = new Date(nextMonth.getFullYear(), nextMonth.getMonth(), startDay - 1);
+
+      const label = formatCycleLabel(start, end);
+      return {
+        id: start.toISOString().slice(0, 10),
+        label,
+        startDate: start.toISOString(),
+        endDate: end.toISOString(),
+        expenseCategories: [
+          createCategory("CATEGORY 1"),
+          createCategory("CATEGORY 2"),
+          createCategory("CATEGORY 3")
+        ],
+        salaryCategories: [
+          createCategory("CATEGORY 1"),
+          createCategory("CATEGORY 2"),
+          createCategory("CATEGORY 3")
+        ]
+      };
+    }
+
+    function createCategory(name) {
+      return {
+        id: "cat_" + Math.random().toString(36).slice(2, 9),
+        name,
+        items: []
+      };
+    }
+
+    function formatCycleLabel(start, end) {
+      const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const sM = m[start.getMonth()];
+      const eM = m[end.getMonth()];
+      const sD = start.getDate();
+      const eD = end.getDate();
+      return `${sM}${sD} - ${eM}${eD}`;
+    }
+
+    function getActiveCycle() {
+      return appState.cycles.find(c => c.id === appState.activeCycleId) || appState.cycles[0];
+    }
+
+    function setActiveCycle(id) {
+      appState.activeCycleId = id;
+      saveState();
+      render();
+    }
+
+    function formatCurrency(amount) {
+      const n = Number(amount) || 0;
+      return "₹ " + n.toLocaleString("en-IN");
+    }
+
+    function computeTotals(cycle) {
+      const exp = cycle.expenseCategories.reduce(
+        (sum, cat) => sum + cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0),
+        0
+      );
+      const inc = cycle.salaryCategories.reduce(
+        (sum, cat) => sum + cat.items.reduce((s, it) => s + (Number(it.amount) || 0), 0),
+        0
+      );
+      const savings = inc - exp;
+      return { expenseTotal: exp, incomeTotal: inc, savings };
+    }
+
+    function renderTheme() {
+      document.documentElement.setAttribute("data-theme", appState.theme);
+    }
+
+    function renderHeader() {
+      const cycle = getActiveCycle();
+      const labelEl = document.getElementById("cycleLabel");
+      labelEl.textContent = cycle ? cycle.label : "No cycle";
+
+      const totals = computeTotals(cycle);
+      const topTotal = document.getElementById("topTotal");
+      if (appState.visibleSection === "expense") {
+        topTotal.innerHTML = `Total Expenses - <span>${formatCurrency(
+          totals.expenseTotal
+        )}</span>`;
+      } else if (appState.visibleSection === "salary") {
+        topTotal.innerHTML = `Total Income - <span>${formatCurrency(
+          totals.incomeTotal
+        )}</span>`;
+      } else {
+        topTotal.innerHTML = "";
+      }
+    }
+
+    function renderTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach(btn => {
+        const tab = btn.getAttribute("data-tab");
+        if (tab === appState.visibleSection) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      const sections = document.querySelectorAll("[data-section]");
+      sections.forEach(sec => {
+        if (sec.getAttribute("data-section") === appState.visibleSection) {
+          sec.hidden = false;
+        } else {
+          sec.hidden = true;
+        }
+      });
+    }
+
+    function renderExpenseTab() {
+      const container = document.getElementById("expenseTab");
+      const cycle = getActiveCycle();
+      container.innerHTML = "";
+      cycle.expenseCategories.forEach(cat => {
+        const total = cat.items.reduce(
+          (sum, it) => sum + (Number(it.amount) || 0),
+          0
+        );
+        const card = document.createElement("div");
+        card.className = "category-card";
+        card.dataset.catId = cat.id;
+        card.dataset.type = "expense";
+        card.innerHTML = `
+          <div class="category-header">
+            <div class="category-main">
+              <div class="folder-icon">📁</div>
+              <div class="category-name">${escapeHTML(cat.name)}</div>
+            </div>
+            <div class="category-total">${formatCurrency(total)}</div>
+          </div>
+          <ul class="item-list">
+            ${cat.items
+              .map(
+                it => `
+              <li class="item-row" data-item-id="${it.id}">
+                <div class="item-main">
+                  <div class="item-amount">${formatCurrency(it.amount)}</div>
+                  ${
+                    it.note || it.date
+                      ? `<div class="item-note">${escapeHTML(
+                          it.note || ""
+                        )}${it.note && it.date ? " • " : ""}${
+                          it.date
+                            ? new Date(it.date).toLocaleDateString()
+                            : ""
+                        }</div>`
+                      : ""
+                  }
+                </div>
+                <button class="item-delete" title="Delete entry">✕</button>
+              </li>`
+              )
+              .join("")}
+          </ul>
+          <form class="add-form">
+            <div class="add-row">
+              <input type="number" step="1" min="0" placeholder="Amount" class="amount-input" required />
+              <button type="submit" class="btn btn-add">Add</button>
+            </div>
+            <input type="text" placeholder="Add expense with optional note" class="note-input" />
+            <small>Add a note, like "Library fee" or "Snacks".</small>
+          </form>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderSalaryTab() {
+      const container = document.getElementById("salaryTab");
+      const cycle = getActiveCycle();
+      container.innerHTML = "";
+      cycle.salaryCategories.forEach(cat => {
+        const total = cat.items.reduce(
+          (sum, it) => sum + (Number(it.amount) || 0),
+          0
+        );
+        const card = document.createElement("div");
+        card.className = "category-card";
+        card.dataset.catId = cat.id;
+        card.dataset.type = "salary";
+        card.innerHTML = `
+          <div class="category-header">
+            <div class="category-main">
+              <div class="briefcase-icon">💼</div>
+              <div class="category-name">${escapeHTML(cat.name)}</div>
+            </div>
+            <div class="category-total">${formatCurrency(total)}</div>
+          </div>
+          <ul class="item-list">
+            ${cat.items
+              .map(
+                it => `
+              <li class="item-row" data-item-id="${it.id}">
+                <div class="item-main">
+                  <div class="item-amount">${formatCurrency(it.amount)}</div>
+                  ${
+                    it.note
+                      ? `<div class="item-note">${escapeHTML(it.note)}</div>`
+                      : ""
+                  }
+                </div>
+                <button class="item-delete" title="Delete entry">✕</button>
+              </li>`
+              )
+              .join("")}
+          </ul>
+          <form class="add-form">
+            <div class="add-row">
+              <input type="number" step="1" min="0" placeholder="Amount" class="amount-input" required />
+              <button type="submit" class="btn btn-add">Add</button>
+            </div>
+            <input type="text" placeholder="Source / note (optional)" class="note-input" />
+            <small>Example: "Alankrita tuition", "Part-time job".</small>
+          </form>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function renderSavingsTab() {
+      const container = document.getElementById("savingsTab");
+      const cycle = getActiveCycle();
+      const totals = computeTotals(cycle);
+      const income = totals.incomeTotal;
+      const exp = totals.expenseTotal;
+      const sav = totals.savings;
+
+      let expPct = 0;
+      let savPct = 0;
+      if (income > 0) {
+        expPct = Math.round((exp / income) * 100);
+        savPct = Math.max(0, 100 - expPct);
+      }
+      container.innerHTML = `
+        <h2 class="section-title">Savings Overview</h2>
+        <p class="section-subtitle">Income minus expenses for the active cycle.</p>
+        <div class="savings-main">
+          <div class="big-amount">${formatCurrency(sav)}</div>
+          <div class="savings-line">
+            <div>
+              <div>${formatCurrency(exp)}</div>
+              <div class="item-note">Expenditure</div>
+            </div>
+            <div class="text-right">
+              <div>${formatCurrency(income)}</div>
+              <div class="item-note">Total Income</div>
+            </div>
+          </div>
+          <hr style="border:none;border-top:1px dashed var(--border-soft);margin:8px 0;">
+          <div class="savings-line">
+            <div>
+              <strong>${expPct}%</strong>
+              <div class="item-note">Expenditure</div>
+            </div>
+            <div class="text-right">
+              <strong>${savPct}%</strong>
+              <div class="item-note">Savings</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const visibleSelect = document.getElementById("visibleSectionSelect");
+      const cycleStartInput = document.getElementById("cycleStartDayInput");
+      const savedCyclesSelect = document.getElementById("savedCyclesSelect");
+
+      visibleSelect.value = appState.visibleSection;
+      cycleStartInput.value = appState.cycleStartDay;
+
+      const cycles = appState.cycles;
+      savedCyclesSelect.innerHTML = cycles
+        .map(
+          c =>
+            `<option value="${c.id}" ${
+              c.id === appState.activeCycleId ? "selected" : ""
+            }>${escapeHTML(c.label)}</option>`
+        )
+        .join("");
+
+      const editButtons = document.querySelectorAll(".edit-tab-btn");
+      editButtons.forEach(btn => {
+        if (btn.dataset.editType === inMemoryEditType) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+
+      renderCategoryEditList();
+    }
+
+    function renderCategoryEditList() {
+      const list = document.getElementById("categoryEditList");
+      const cycle = getActiveCycle();
+      const cats =
+        inMemoryEditType === "expense"
+          ? cycle.expenseCategories
+          : cycle.salaryCategories;
+      list.innerHTML = cats
+        .map(
+          c => `
+        <li class="edit-row" draggable="true" data-id="${c.id}">
+          <span class="drag-handle">⋮⋮</span>
+          <span class="edit-name">${escapeHTML(c.name)}</span>
+          <button class="edit-delete-btn">Delete</button>
+        </li>
+      `
+        )
+        .join("");
+    }
+
+    function openSettingsModal() {
+      document.getElementById("settingsModal").classList.add("open");
+      renderSettings();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    // Escape HTML
+    function escapeHTML(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function render() {
+      renderTheme();
+      renderTabs();
+      renderHeader();
+      renderExpenseTab();
+      renderSalaryTab();
+      renderSavingsTab();
+    }
+
+    // EVENT HANDLERS
+
+    function setupEventHandlers() {
+      // Tab clicks
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const tab = btn.getAttribute("data-tab");
+          appState.visibleSection = tab;
+          saveState();
+          renderTabs();
+          renderHeader();
+        });
+      });
+
+      // Theme toggle
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        appState.theme = appState.theme === "dark" ? "light" : "dark";
+        saveState();
+        renderTheme();
+      });
+
+      // Settings button
+      document
+        .getElementById("settingsBtn")
+        .addEventListener("click", openSettingsModal);
+
+      document
+        .getElementById("closeSettingsBtn")
+        .addEventListener("click", closeSettingsModal);
+
+      document
+        .getElementById("settingsModal")
+        .addEventListener("click", e => {
+          if (e.target.id === "settingsModal") closeSettingsModal();
+        });
+
+      // Settings fields
+      document
+        .getElementById("visibleSectionSelect")
+        .addEventListener("change", e => {
+          appState.visibleSection = e.target.value;
+          renderTabs();
+          renderHeader();
+        });
+
+      document
+        .getElementById("cycleStartDayInput")
+        .addEventListener("change", e => {
+          let v = parseInt(e.target.value, 10);
+          if (!v || v < 1) v = 1;
+          if (v > 28) v = 28;
+          e.target.value = v;
+          appState.cycleStartDay = v;
+        });
+
+      document
+        .getElementById("savedCyclesSelect")
+        .addEventListener("change", e => {
+          setActiveCycle(e.target.value);
+        });
+
+      document
+        .getElementById("createFromDateInput")
+        .addEventListener("change", e => {
+          const val = e.target.value;
+          if (!val) return;
+          const d = new Date(val + "T00:00:00");
+          if (isNaN(d)) return;
+          const newCycle = createCycleForDate(d, appState.cycleStartDay);
+          // Avoid duplicates
+          if (!appState.cycles.find(c => c.id === newCycle.id)) {
+            appState.cycles.unshift(newCycle);
+          }
+          appState.activeCycleId = newCycle.id;
+          saveState();
+          render();
+          renderSettings();
+        });
+
+      document
+        .getElementById("saveSettingsBtn")
+        .addEventListener("click", () => {
+          saveState();
+          render();
+          closeSettingsModal();
+        });
+
+      document
+        .getElementById("resetAllBtn")
+        .addEventListener("click", () => {
+          if (
+            confirm(
+              "Reset everything? All categories and entries for all cycles will be removed."
+            )
+          ) {
+            localStorage.removeItem(STORAGE_KEY);
+            initDefaultState();
+            render();
+            closeSettingsModal();
+          }
+        });
+
+      // Edit tabs
+      document.querySelectorAll(".edit-tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          inMemoryEditType = btn.dataset.editType;
+          renderSettings();
+        });
+      });
+
+      // Category editing list (rename, delete, drag)
+      const catEditList = document.getElementById("categoryEditList");
+      let dragId = null;
+
+      catEditList.addEventListener("click", e => {
+        const li = e.target.closest(".edit-row");
+        if (!li) return;
+        const id = li.dataset.id;
+        const cycle = getActiveCycle();
+        const arr =
+          inMemoryEditType === "expense"
+            ? cycle.expenseCategories
+            : cycle.salaryCategories;
+        const idx = arr.findIndex(c => c.id === id);
+        if (idx === -1) return;
+
+        if (e.target.classList.contains("edit-delete-btn")) {
+          if (confirm("Delete this category and all its entries?")) {
+            arr.splice(idx, 1);
+            saveState();
+            renderSettings();
+            render();
+          }
+        } else if (e.target.classList.contains("edit-name")) {
+          const current = arr[idx].name;
+          const next = prompt("Rename category", current);
+          if (next && next.trim()) {
+            arr[idx].name = next.trim();
+            saveState();
+            renderSettings();
+            render();
+          }
+        }
+      });
+
+      catEditList.addEventListener("dblclick", e => {
+        const nameEl = e.target.closest(".edit-name");
+        if (!nameEl) return;
+        const li = nameEl.closest(".edit-row");
+        if (!li) return;
+        const id = li.dataset.id;
+        const cycle = getActiveCycle();
+        const arr =
+          inMemoryEditType === "expense"
+            ? cycle.expenseCategories
+            : cycle.salaryCategories;
+        const idx = arr.findIndex(c => c.id === id);
+        if (idx === -1) return;
+        const current = arr[idx].name;
+        const next = prompt("Rename category", current);
+        if (next && next.trim()) {
+          arr[idx].name = next.trim();
+          saveState();
+          renderSettings();
+          render();
+        }
+      });
+
+      catEditList.addEventListener("dragstart", e => {
+        const li = e.target.closest(".edit-row");
+        if (!li) return;
+        dragId = li.dataset.id;
+        e.dataTransfer.effectAllowed = "move";
+      });
+
+      catEditList.addEventListener("dragover", e => {
+        e.preventDefault();
+      });
+
+      catEditList.addEventListener("drop", e => {
+        e.preventDefault();
+        const li = e.target.closest(".edit-row");
+        if (!li || !dragId) return;
+        const targetId = li.dataset.id;
+        if (!targetId || targetId === dragId) return;
+
+        const cycle = getActiveCycle();
+        const arr =
+          inMemoryEditType === "expense"
+            ? cycle.expenseCategories
+            : cycle.salaryCategories;
+        const fromIndex = arr.findIndex(c => c.id === dragId);
+        const toIndex = arr.findIndex(c => c.id === targetId);
+        if (fromIndex === -1 || toIndex === -1) return;
+        const [moved] = arr.splice(fromIndex, 1);
+        arr.splice(toIndex, 0, moved);
+        dragId = null;
+        saveState();
+        renderSettings();
+        render();
+      });
+
+      // Add category
+      document
+        .getElementById("addCategoryBtn")
+        .addEventListener("click", () => {
+          const inp = document.getElementById("newCategoryInput");
+          const name = (inp.value || "").trim();
+          if (!name) return;
+          const cycle = getActiveCycle();
+          const arr =
+            inMemoryEditType === "expense"
+              ? cycle.expenseCategories
+              : cycle.salaryCategories;
+          arr.push(createCategory(name));
+          inp.value = "";
+          saveState();
+          renderSettings();
+          render();
+        });
+
+      // Expense card events (add/delete)
+      document
+        .getElementById("expenseTab")
+        .addEventListener("submit", e => {
+          if (!e.target.classList.contains("add-form")) return;
+          e.preventDefault();
+          const form = e.target;
+          const card = form.closest(".category-card");
+          const catId = card.dataset.catId;
+          const cycle = getActiveCycle();
+          const cat = cycle.expenseCategories.find(c => c.id === catId);
+          if (!cat) return;
+          const amountInput = form.querySelector(".amount-input");
+          const noteInput = form.querySelector(".note-input");
+          const amount = Number(amountInput.value);
+          if (!amount || amount <= 0) return;
+          cat.items.push({
+            id: "item_" + Math.random().toString(36).slice(2, 9),
+            amount,
+            note: noteInput.value.trim(),
+            date: new Date().toISOString()
+          });
+          amountInput.value = "";
+          noteInput.value = "";
+          saveState();
+          render();
+        });
+
+      document
+        .getElementById("expenseTab")
+        .addEventListener("click", e => {
+          if (!e.target.classList.contains("item-delete")) return;
+          const row = e.target.closest(".item-row");
+          const card = e.target.closest(".category-card");
+          const itemId = row.dataset.itemId;
+          const catId = card.dataset.catId;
+          const cycle = getActiveCycle();
+          const cat = cycle.expenseCategories.find(c => c.id === catId);
+          if (!cat) return;
+          cat.items = cat.items.filter(it => it.id !== itemId);
+          saveState();
+          render();
+        });
+
+      // Salary card events
+      document
+        .getElementById("salaryTab")
+        .addEventListener("submit", e => {
+          if (!e.target.classList.contains("add-form")) return;
+          e.preventDefault();
+          const form = e.target;
+          const card = form.closest(".category-card");
+          const catId = card.dataset.catId;
+          const cycle = getActiveCycle();
+          const cat = cycle.salaryCategories.find(c => c.id === catId);
+          if (!cat) return;
+          const amountInput = form.querySelector(".amount-input");
+          const noteInput = form.querySelector(".note-input");
+          const amount = Number(amountInput.value);
+          if (!amount || amount <= 0) return;
+          cat.items.push({
+            id: "item_" + Math.random().toString(36).slice(2, 9),
+            amount,
+            note: noteInput.value.trim()
+          });
+          amountInput.value = "";
+          noteInput.value = "";
+          saveState();
+          render();
+        });
+
+      document
+        .getElementById("salaryTab")
+        .addEventListener("click", e => {
+          if (!e.target.classList.contains("item-delete")) return;
+          const row = e.target.closest(".item-row");
+          const card = e.target.closest(".category-card");
+          const itemId = row.dataset.itemId;
+          const catId = card.dataset.catId;
+          const cycle = getActiveCycle();
+          const cat = cycle.salaryCategories.find(c => c.id === catId);
+          if (!cat) return;
+          cat.items = cat.items.filter(it => it.id !== itemId);
+          saveState();
+          render();
+        });
+    }
+
+    // INIT
+    loadState();
+    render();
+    setupEventHandlers();
+
+    // expose small helper for debugging in console (optional)
+    window.__expenseManagerState = appState;
+  })();
+</script>
+</body>
+</html>
